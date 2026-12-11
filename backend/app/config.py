@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     seed_operator4_code: str = ""
     seed_operator5_code: str = ""
 
+    # /yayoadmin 조회 화면 전용 코드. 계정 로그인 코드와 별개다. 비우면 들어가지 못한다.
+    admin_ui_code: str = ""
+
     # Claude, GPT, Jev, 게이트웨이 STT 가 같은 키를 쓴다.
     # 기본 주소는 고려대 FactChat. 공개 factchat-cloud 호스트가 아니다.
     gateway_base_url: str = "https://factchat.mindlogic-kr-api.com/v1/gateway"

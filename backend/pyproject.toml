@@ -16,6 +16,7 @@ dependencies = [
     "pyjwt>=2.10",
     "python-multipart>=0.0.12",
     "pyyaml>=6.0",
+    "sqladmin[auth]>=0.20",
     "sqlalchemy>=2.0.36",
     "uvicorn[standard]>=0.32",
 ]
@@ -48,3 +49,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["templates/sqladmin/*.html"]

@@ -1,0 +1,23 @@
+{% extends "sqladmin/base.html" %}
+{% block body %}
+<div class="d-flex align-items-center justify-content-center vh-100">
+  <form class="col-lg-4 col-md-6 card card-md" action="{{ url_for('admin:login') }}" method="POST" autocomplete="off">
+    <div class="card-body">
+      <h2 class="card-title text-center mb-4">주행 이슈 DB</h2>
+      <p class="text-secondary text-center">조회 화면 코드를 입력합니다.</p>
+      <div class="mb-3">
+        <label class="form-label" for="login-code">로그인 코드</label>
+        {% if error %}
+        <input id="login-code" name="username" type="password" class="form-control is-invalid" autocomplete="off">
+        <div class="invalid-feedback">코드가 맞지 않습니다.</div>
+        {% else %}
+        <input id="login-code" name="username" type="password" class="form-control" autocomplete="off">
+        {% endif %}
+      </div>
+      <div class="form-footer">
+        <button type="submit" class="btn btn-primary w-100">들어가기</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

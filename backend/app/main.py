@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.admin import mount_admin
 from app.api.auth import router as auth_router
 from app.api.drives import router as drives_router
 from app.api.issues import router as issues_router
@@ -95,6 +96,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(issues_router, prefix="/api/issues", tags=["issues"])
     app.include_router(summary_router, prefix="/api/summary", tags=["summary"])
     app.include_router(taxonomy_router, prefix="/api/taxonomy", tags=["taxonomy"])
+    mount_admin(app)
 
     @app.get(
         "/health",

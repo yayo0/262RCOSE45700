@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 ADMIN_CODE = "admin0001"
 OPERATOR_CODE = "operator1"
 OTHER_CODE = "operator2"
+ADMIN_UI_CODE = "viewcode1"
 
 
 def build_test_settings(tmp_path) -> Settings:
@@ -27,6 +28,7 @@ def build_test_settings(tmp_path) -> Settings:
         stt_provider="mock",
         extractor_provider="mock",
         classifier_provider="mock",
+        admin_ui_code=ADMIN_UI_CODE,
     )
 
 
