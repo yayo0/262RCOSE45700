@@ -82,6 +82,7 @@ uv run python -m scripts.stt_smoke C:\path\to\clip.wav --model stt-async-v6
 | `CLASSIFIER_PROVIDER` | `mock`, `gateway_jev` |
 | `CLS_CONF_HIGH`, `CLS_CONF_LOW`, `STT_CONF_MIN` | 임시 임계값. tune 데이터로 보정 후 확정 |
 | `CANCEL_INTENT_ENABLED`, `CANCEL_CONF_HIGH`, `CANCEL_CONF_LOW` | 녹음 취소 의도. Jev 가 본 cancel 확률이 HIGH 이상이면 휴지통, LOW 이상이면 검토 필요. 기본 켜짐, 0.85, 0.5 |
+| `DRIVING_RELEVANCE_ENABLED`, `DRIVING_RELEVANCE_MIN` | 운행 관련 여부. Jev noul 의 예 확률이 MIN 미만이면 파일과 이슈를 남기지 않습니다. 기본 켜짐, 0.5. 판정 실패나 빈 전사는 버리지 않습니다 |
 | `CORS_ORIGINS` | 쉼표로 구분한 명시 origin. `*` 는 금지입니다. |
 
 ## 구조
@@ -99,8 +100,10 @@ HTTP (app/api)
 녹음 업로드(`POST /api/recordings`)만 예외적으로 길어집니다. 요청 한 번 안에서 파일을 디스크에 저장한 뒤 파이프라인을 끝까지 돌립니다. 큐는 없습니다. 허용 형식은 wav, mp3, m4a, webm, ogg 이고, 형식 오류(422)·크기 초과(413)·파이프라인 실패(503) 때는 저장한 파일을 지웁니다. `STT_PROVIDER=gateway` 일 때는 저장한 원본은 그대로 두고, 호출 전에 ffmpeg 로 16kHz mono wav 를 만들어 보냅니다. webm 은 게이트웨이가 거절합니다.
 
 ```
-파일 저장 → STT → 용어 사전 치환 → 사실 추출 → 분류 → 근거·신뢰도 검증 → issue(draft)
+파일 저장 → STT → 용어 사전 치환 → 취소 의도 → 운행 관련 여부(Jev noul) → 사실 추출 → 분류 → 근거·신뢰도 검증 → issue(draft)
 ```
+
+운행과 무관하면 저장한 파일을 지우고 이슈를 만들지 않습니다. 응답은 `{"saved": false, "reason": "unrelated"}` 입니다. 전사가 비어 있거나, 취소 요청으로 휴지통·검토에 두는 녹음은 그대로 저장합니다. 관련 여부 판정이 실패하면 녹음을 버리지 않고 이어서 분석합니다.
 
 오퍼레이터가 `PATCH /api/issues/{id}` 로 확인하면 `final_extraction` 과 `issue_edits` 에 사람 수정이 남고 상태가 `confirmed` 가 됩니다. AI가 처음 채운 `ai_extraction` 은 덮어쓰지 않습니다. 
 

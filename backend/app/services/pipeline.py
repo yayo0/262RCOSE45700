@@ -23,6 +23,7 @@ from app.models import Issue, Recording, Transcript
 from app.models.base import utcnow
 from app.schemas.common import Classified, Evidenced, IssueExtraction
 from app.services.cancel_intent import check_cancel_intent, move_to_trash
+from app.services.driving_relevance import check_driving_relevance
 from app.services.glossary import load_glossary
 from app.services.mentioned_time import resolve_mentioned_time
 from app.services.speaker_turns import SpeakerPrep, prepare_speaker_transcript, select_driver_text
@@ -32,6 +33,10 @@ from app.services.verify import apply_confidence_gate, apply_stt_confidence, ver
 
 class ExternalCallError(Exception):
     pass
+
+
+class UnrelatedRecording(Exception):
+    """운행과 무관한 발화. 녹음과 이슈를 저장하지 않는다."""
 
 
 @dataclass(frozen=True)
@@ -127,6 +132,11 @@ def _run(
     prep = prepare_speaker_transcript(transcript, glossary)
     corrected = prep.corrected_text
     cancel = check_cancel_intent(settings, prep.llm_text)
+    # 취소로 휴지통·검토에 두는 녹음은 사람이 볼 수 있게 남긴다. 그 외 운행과 무관하면 저장하지 않는다.
+    if cancel.decision not in ("trash", "review"):
+        relevance = check_driving_relevance(settings, prep.llm_text)
+        if relevance.discard:
+            raise UnrelatedRecording()
     step_errors: dict[str, str] = {}
     driver_label: str | None = None
     if cancel.trash:

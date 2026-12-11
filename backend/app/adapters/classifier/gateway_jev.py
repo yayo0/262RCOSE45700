@@ -12,6 +12,8 @@ from app.adapters.classifier.base import (
     ChoiceQuestion,
     ClassificationResult,
     ClassifierAdapter,
+    NoulAnswer,
+    NoulQuestion,
     Question,
     ScoreAnswer,
     ScoreQuestion,
@@ -56,6 +58,15 @@ def _decision_questions(
 ) -> dict[str, object]:
     payload: dict[str, object] = {}
     for question in questions:
+        if isinstance(question, NoulQuestion):
+            if not question.prompt.strip() or not question.true_criteria.strip() or not question.false_criteria.strip():
+                raise ClassificationFailed(f"noul 문구가 비어 있습니다: {question.id}")
+            payload[question.id] = {
+                "type": "noul",
+                "instructions": question.prompt.strip(),
+                "criteria": {"true": question.true_criteria.strip(), "false": question.false_criteria.strip()},
+            }
+            continue
         block = wording.get(question.id)
         if block is None:
             raise ClassificationFailed(f"질문 문구가 없습니다: {question.id}")
@@ -90,7 +101,7 @@ def _parse_answers(body: dict[str, object], questions: list[Question], taxonomy:
     raw_answers = body.get("answers")
     if not isinstance(raw_answers, dict):
         raise ClassificationFailed("decisions 응답에 answers 가 없습니다.")
-    answers: list[ChoiceAnswer | ScoreAnswer] = []
+    answers: list[ChoiceAnswer | ScoreAnswer | NoulAnswer] = []
     for question in questions:
         raw = raw_answers.get(question.id)
         if isinstance(question, ChoiceQuestion):
@@ -99,6 +110,8 @@ def _parse_answers(body: dict[str, object], questions: list[Question], taxonomy:
         elif isinstance(question, ScoreQuestion) and question.id == "severity":
             keys = [level.key for level in taxonomy.severity_levels]
             answers.append(_severity_answer(raw, keys))
+        elif isinstance(question, NoulQuestion):
+            answers.append(_noul_answer(question.id, raw))
     return ClassificationResult(answers=answers)
 
 
@@ -122,6 +135,20 @@ def _severity_answer(raw: object, keys: list[str]) -> ScoreAnswer:
         distribution=_known_probabilities(probabilities, keys),
         confidence=confidence,
     )
+
+
+def _noul_answer(question_id: str, raw: object) -> NoulAnswer:
+    if not isinstance(raw, dict):
+        raise ClassificationFailed("decisions noul 답이 없습니다.")
+    if raw.get("type") not in (None, "noul"):
+        raise ClassificationFailed("decisions 답 유형이 noul 이 아닙니다.")
+    value = raw.get("noul")
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise ClassificationFailed("decisions noul 값이 숫자가 아닙니다.")
+    probability = float(value)
+    if not 0 <= probability <= 1:
+        raise ClassificationFailed("decisions noul 값이 0과 1 사이가 아닙니다.")
+    return NoulAnswer(id=question_id, probability=probability, confidence=None)
 
 
 def _choice_parts(raw: object) -> tuple[str | None, object, float | None]:

@@ -584,7 +584,7 @@
           "recordings"
         ],
         "summary": "녹음 업로드",
-        "description": "STT, 용어 보정, 사실 추출, 분류, 검증 후 draft 이슈를 만듭니다. 소유자는 로그인한 사용자입니다. 허용 형식은 wav, mp3, m4a, webm, ogg 이고 크기 상한은 MAX_UPLOAD_MB 입니다. 위치를 얻지 못해도 녹음은 저장합니다. 이때 좌표는 보내지 말고 location_status 에 실패 사유를 보냅니다.",
+        "description": "STT, 용어 보정 뒤 운행 관련 여부를 봅니다. 관련 없으면 파일과 이슈를 남기지 않고 saved=false 로 응답합니다. 관련 있으면 사실 추출, 분류, 검증 후 draft 이슈를 만듭니다. 소유자는 로그인한 사용자입니다. 허용 형식은 wav, mp3, m4a, webm, ogg 이고 크기 상한은 MAX_UPLOAD_MB 입니다. 위치를 얻지 못해도 녹음은 저장합니다. 이때 좌표는 보내지 말고 location_status 에 실패 사유를 보냅니다.",
         "operationId": "uploadRecording",
         "requestBody": {
           "content": {
@@ -602,7 +602,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RecordingResult"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RecordingResult"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DiscardedRecording"
+                    }
+                  ],
+                  "title": "Response Uploadrecording"
                 }
               }
             }
@@ -2106,6 +2114,25 @@
         ],
         "title": "CodeChange"
       },
+      "DiscardedRecording": {
+        "properties": {
+          "saved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Saved",
+            "default": false
+          },
+          "reason": {
+            "type": "string",
+            "const": "unrelated",
+            "title": "Reason",
+            "default": "unrelated"
+          }
+        },
+        "type": "object",
+        "title": "DiscardedRecording",
+        "description": "운행과 무관한 발화. 녹음 파일과 이슈를 남기지 않는다."
+      },
       "DriveOut": {
         "properties": {
           "id": {
@@ -2358,7 +2385,7 @@
               "probabilities": {
                 "high": 0.8,
                 "low": 0.05,
-                "medium": 0.15
+                "mid": 0.15
               },
               "value": "high"
             },
@@ -2681,7 +2708,7 @@
                 "type": "string",
                 "enum": [
                   "low",
-                  "medium",
+                  "mid",
                   "high"
                 ]
               },
@@ -3066,6 +3093,12 @@
       },
       "RecordingResult": {
         "properties": {
+          "saved": {
+            "type": "boolean",
+            "const": true,
+            "title": "Saved",
+            "default": true
+          },
           "recording_id": {
             "type": "string",
             "format": "uuid",
@@ -3225,7 +3258,7 @@
                 "probabilities": {
                   "high": 0.8,
                   "low": 0.05,
-                  "medium": 0.15
+                  "mid": 0.15
                 },
                 "value": "high"
               },
@@ -4035,6 +4068,17 @@
               }
             ],
             "title": "Confidence"
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker"
           }
         },
         "type": "object",

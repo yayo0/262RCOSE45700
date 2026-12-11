@@ -220,7 +220,8 @@ export default function App() {
         ? "4초 동안 목소리가 들리지 않아 녹음을 마쳤어요."
         : finishReasonRef.current === "voice" ? "음성 종료 명령을 인식해 녹음을 마쳤어요." : "";
       const outcome = uploadOutcome(result);
-      const saved = outcome === "trashed" ? "취소 요청으로 알아듣고 휴지통에 넣었어요. 목록의 휴지통에서 복구할 수 있어요."
+      const saved = outcome === "discarded" ? "운행과 관련 없는 말로 알아듣고 저장하지 않았어요."
+        : outcome === "trashed" ? "취소 요청으로 알아듣고 휴지통에 넣었어요. 목록의 휴지통에서 복구할 수 있어요."
         : outcome === "review" ? "녹음을 보관했어요. 취소 요청인지 애매해서 목록에 표시해 두었어요."
           : outcome === "error" ? "녹음은 보관했지만 자동 정리 일부가 실패했어요. 목록에서 확인해 주세요."
             : "녹음을 보관했어요.";

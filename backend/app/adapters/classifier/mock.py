@@ -14,6 +14,7 @@ from app.adapters.classifier.base import (
     ScoreQuestion,
 )
 from app.domain.cancel_intent import CANCEL, CANCEL_QUESTION_ID, KEEP, load_cancel_intent
+from app.domain.driving_relevance import DRIVING_QUESTION_ID, load_driving_relevance
 from app.domain.taxonomy.loader import Taxonomy, load_taxonomy
 
 
@@ -114,5 +115,7 @@ class MockClassifier(ClassifierAdapter):
         )
 
     def _noul(self, state_text: str, question: NoulQuestion) -> NoulAnswer:
-        del state_text
-        return NoulAnswer(id=question.id, probability=0.08, confidence=_confidence(0))
+        keywords = load_driving_relevance().keywords if question.id == DRIVING_QUESTION_ID else []
+        hits, _earliest = _keyword_hits(state_text, keywords)
+        probability = 0.92 if hits else 0.08
+        return NoulAnswer(id=question.id, probability=probability, confidence=None)

@@ -74,6 +74,9 @@ class Settings(BaseSettings):
     cancel_intent_enabled: bool = True
     cancel_conf_high: float = 0.85
     cancel_conf_low: float = 0.5
+    # 운행 관련 여부. Jev noul 의 예 확률이 min 미만이면 녹음과 이슈를 저장하지 않는다.
+    driving_relevance_enabled: bool = True
+    driving_relevance_min: float = 0.5
 
     cors_origins: str = "http://localhost:5173"
 
@@ -95,6 +98,13 @@ class Settings(BaseSettings):
     def reject_latest_alias(cls, value: str) -> str:
         if value.strip().lower() == "latest":
             raise ValueError("JEV_MODEL_VERSION 에 latest 별칭을 쓸 수 없습니다.")
+        return value
+
+    @field_validator("driving_relevance_min")
+    @classmethod
+    def relevance_min_is_probability(cls, value: float) -> float:
+        if not 0 <= value <= 1:
+            raise ValueError("DRIVING_RELEVANCE_MIN 은 0과 1 사이여야 합니다.")
         return value
 
     @property

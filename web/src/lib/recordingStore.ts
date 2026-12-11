@@ -1,4 +1,4 @@
-import type { DriveSession, PendingRecording, RecordingAnalysis, RecordingEntry, RecordingLocation, RecordingReview, StructuredFieldKey, SupervisorId } from "@/types/report";
+import type { DriveSession, PendingRecording, RecordingAnalysis, RecordingEntry, RecordingLocation, RecordingReview, Severity, StructuredFieldKey, SupervisorId } from "@/types/report";
 import { FIELD_CONFIG, keyForLabel, labelForKey } from "./recordingPresentation";
 import {
   createDrive, deleteIssueForever, fetchIssueAudio, finishDrive, listDrives, listIssues, listReviews, patchIssue, putReview, restoreIssue, trashIssue, uploadRecording,
@@ -38,6 +38,12 @@ function toServerLocation(location: RecordingLocation | undefined): ServerLocati
   return { status: location.status, requested_at: location.requestedAt };
 }
 
+function toSeverity(value: string | null | undefined): Severity | null {
+  if (value === "medium") return "mid";
+  if (value === "low" || value === "mid" || value === "high") return value;
+  return null;
+}
+
 function toAnalysis(extraction: ServerExtraction | null | undefined): RecordingAnalysis {
   const fields: RecordingAnalysis["fields"] = {};
   const needsReview: StructuredFieldKey[] = [];
@@ -53,6 +59,7 @@ function toAnalysis(extraction: ServerExtraction | null | undefined): RecordingA
     place: extraction?.location?.value ?? null,
     mentionedTime: extraction?.mentioned_time?.value ?? null,
     estimatedAt: extraction?.mentioned_time_resolved?.estimated_at ? utc(extraction.mentioned_time_resolved.estimated_at) : null,
+    severity: toSeverity(extraction?.severity?.value),
   };
 }
 
@@ -152,7 +159,8 @@ export async function deleteRecordingForever(recording: RecordingEntry) { await 
 export function loadRecordingAudio(recording: RecordingEntry, signal?: AbortSignal) { return fetchIssueAudio(recording.issueId, signal); }
 
 /** 서버 응답을 보고 녹음이 어떻게 처리됐는지 안내 문구를 만든다. */
-export function uploadOutcome(result: ServerRecordingResult): "trashed" | "review" | "error" | "ok" {
+export function uploadOutcome(result: ServerRecordingResult): "discarded" | "trashed" | "review" | "error" | "ok" {
+  if (result.saved === false) return "discarded";
   const cancel = result.pipeline_meta?.cancel_intent;
   if (cancel?.trashed) return "trashed";
   if (cancel?.decision === "review") return "review";

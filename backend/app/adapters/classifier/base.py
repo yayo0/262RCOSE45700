@@ -28,6 +28,8 @@ class NoulQuestion(BaseModel):
     kind: Literal["noul"] = "noul"
     id: str
     prompt: str
+    true_criteria: str
+    false_criteria: str
 
 
 Question = ChoiceQuestion | ScoreQuestion | NoulQuestion

@@ -155,7 +155,7 @@ def test_disabled_skips_cancel_call(db, settings, tmp_path, accounts, monkeypatc
     fake = FixedCancel(0.99)
     monkeypatch.setattr(cancel_service, "get_classifier", lambda _settings: fake)
     settings.cancel_intent_enabled = False
-    issue = _run(db, settings, tmp_path, accounts["operator"], "방금 거 취소해")
+    issue = _run(db, settings, tmp_path, accounts["operator"], "강남대로에서 컷인해서 급제동했다")
     assert fake.calls == []
     assert issue.pipeline_meta["cancel_intent"]["decision"] == "skipped"
     assert issue.ai_extraction["cancel_intent"]["value"] is None

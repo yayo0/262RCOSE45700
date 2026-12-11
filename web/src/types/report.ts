@@ -16,6 +16,8 @@ export type DriveSession = {
 };
 
 export type RecordingStatus = "new" | "reviewed" | "flagged" | "trashed";
+/** 심각도. 서버가 내려주는 key 와 같다. low 하, mid 중, high 상. */
+export type Severity = "low" | "mid" | "high";
 export type StructuredFieldKey = "roadType" | "previousAction" | "targetType" | "reaction";
 export type RecordingReview = {
   id: string;
@@ -52,6 +54,8 @@ export type RecordingAnalysis = {
   fields: Partial<Record<StructuredFieldKey, string>>;
   /** 확신이 낮아 확인이 필요한 항목 */
   needsReview: StructuredFieldKey[];
+  /** 서버 심각도. low | mid | high */
+  severity: Severity | null;
   cause: string | null;
   place: string | null;
   mentionedTime: string | null;

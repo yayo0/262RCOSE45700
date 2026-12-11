@@ -97,7 +97,7 @@
           "label": "끼어들기"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "조금 전"
@@ -237,7 +237,7 @@
           "label": "급제동"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "30초 전"
@@ -272,7 +272,7 @@
           "label": "급제동"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "방금"
@@ -447,7 +447,7 @@
           "label": "불법주정차 회피"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "방금"
@@ -483,7 +483,7 @@
           "label": "불법주정차 회피"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "조금 전"
@@ -520,7 +520,7 @@
           "label": "불법주정차 회피"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "30초 전"
@@ -555,7 +555,7 @@
           "label": "불법주정차 회피"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "아까"
@@ -737,7 +737,7 @@
           "label": "공사구간"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "방금"
@@ -772,7 +772,7 @@
           "label": "공사구간"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "조금 전"
@@ -807,7 +807,7 @@
           "label": "공사구간"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "30초 전"
@@ -947,7 +947,7 @@
           "label": "신호 문제"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "30초 전"
@@ -982,7 +982,7 @@
           "label": "신호 문제"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "아까"
@@ -1056,7 +1056,7 @@
           "label": "기타"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "조금 전"
@@ -1203,7 +1203,7 @@
           "label": "공사구간"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "방금"
@@ -1313,7 +1313,7 @@
           "label": "공사구간"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "방금",
@@ -1436,7 +1436,7 @@
           "label": "불법주정차 회피"
         },
         "severity": {
-          "key": "medium",
+          "key": "mid",
           "label": "중간"
         },
         "relative_time": "방금",

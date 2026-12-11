@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Generic, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 T = TypeVar("T")
 
@@ -39,6 +39,13 @@ class ResolvedMentionedTime(BaseModel):
     window_end: datetime
 
 
+def canonical_severity(value: str | None) -> str | None:
+    """예전 저장값 medium 을 프론트 변수명 mid 로 맞춘다."""
+    if value == "medium":
+        return "mid"
+    return value
+
+
 class IssueExtraction(BaseModel):
     cause: Evidenced[str]
     location: Evidenced[str]
@@ -51,6 +58,18 @@ class IssueExtraction(BaseModel):
     ego_reaction: Classified[str] = Field(default_factory=empty_classified)
     mentioned_time_resolved: ResolvedMentionedTime | None = None
     cancel_intent: Classified[str] = Field(default_factory=empty_classified)
+
+    @model_validator(mode="after")
+    def use_frontend_severity_name(self) -> "IssueExtraction":
+        probabilities: dict[str, float] = {}
+        for key, score in self.severity.probabilities.items():
+            name = canonical_severity(key) or key
+            probabilities[name] = probabilities.get(name, 0.0) + score
+        value = canonical_severity(self.severity.value)
+        if value == self.severity.value and probabilities == self.severity.probabilities:
+            return self
+        self.severity = self.severity.model_copy(update={"value": value, "probabilities": probabilities})
+        return self
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -85,7 +104,7 @@ class IssueExtraction(BaseModel):
                     },
                     "severity": {
                         "value": "high",
-                        "probabilities": {"low": 0.05, "medium": 0.15, "high": 0.8},
+                        "probabilities": {"low": 0.05, "mid": 0.15, "high": 0.8},
                         "confidence": 0.8,
                         "needs_review": False,
                     },

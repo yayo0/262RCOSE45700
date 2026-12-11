@@ -1,3 +1,4 @@
+import type { Severity } from "@/types/report";
 import { apiFetch, apiJson, ApiError } from "./api";
 
 /** 서버 응답 형식 (backend/contracts, /openapi.json 기준) */
@@ -10,7 +11,7 @@ export type ServerExtraction = {
   location: Evidenced;
   mentioned_time: Evidenced;
   event_type: Classified;
-  severity: Classified;
+  severity: Classified & { value: Severity | null };
   road_type?: Classified;
   ego_action_before?: Classified;
   target_type?: Classified;
@@ -54,7 +55,8 @@ export type ServerIssue = {
   trashed_at?: string | null;
 };
 
-export type ServerRecordingResult = {
+type SavedServerRecording = {
+  saved?: true;
   recording_id: string;
   issue_id: string;
   recorded_at: string;
@@ -63,6 +65,13 @@ export type ServerRecordingResult = {
   extraction: ServerExtraction;
   pipeline_meta: ServerPipelineMeta;
 };
+
+type DiscardedServerRecording = {
+  saved: false;
+  reason: "unrelated";
+};
+
+export type ServerRecordingResult = SavedServerRecording | DiscardedServerRecording;
 
 export type ServerReview = {
   id: string;
