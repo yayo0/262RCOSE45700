@@ -71,7 +71,15 @@ class TranscriptOut(BaseModel):
     stt_provider: str
 
 
+class DiscardedRecording(BaseModel):
+    """운행과 무관한 발화. 녹음 파일과 이슈를 남기지 않는다."""
+
+    saved: Literal[False] = False
+    reason: Literal["unrelated"] = "unrelated"
+
+
 class RecordingResult(BaseModel):
+    saved: Literal[True] = True
     recording_id: uuid.UUID
     issue_id: uuid.UUID
     recorded_at: datetime

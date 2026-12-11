@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -19,6 +20,8 @@ from app.schemas.issues import (
     RecordingLocation,
     TranscriptOut,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _extraction(payload: dict | None) -> IssueExtraction | None:
@@ -133,6 +136,17 @@ def _dump(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, default=str)
 
 
+def _log_edit(issue: Issue, user: User, field: str, before: object, after: object) -> None:
+    logger.info(
+        "issue_edit issue_id=%s user_id=%s field=%s before=%s after=%s",
+        issue.id,
+        user.id,
+        field,
+        _dump(before),
+        _dump(after),
+    )
+
+
 def ticket_from_issue(issue: Issue) -> IssueTicket:
     return IssueTicket(
         vehicle_number=issue.vehicle_number,
@@ -165,7 +179,9 @@ def apply_issue_update(db: Session, issue: Issue, user: User, payload: IssueUpda
         target = getattr(current, field)
         if new_value == target.value:
             continue
+        before = target.value
         target.value = new_value
+        _log_edit(issue, user, field, before, new_value)
         db.add(
             IssueEdit(
                 issue_id=issue.id,
@@ -191,6 +207,7 @@ def apply_issue_update(db: Session, issue: Issue, user: User, payload: IssueUpda
         if new_value == previous:
             continue
         setattr(issue, name, new_value)
+        _log_edit(issue, user, name, previous, new_value)
         db.add(
             IssueEdit(
                 issue_id=issue.id,

@@ -34,14 +34,14 @@ event_types:
     description: 위 유형에 해당하지 않는 기타 주행 이슈
     keywords: []
 
-# 단계 수는 설정값과 맞춘다. 기본 3단계(low|medium|high). tune 데이터로 보정 후 확정.
+# 단계 수는 설정값과 맞춘다. 프론트 Severity 는 low | mid | high 다. tune 데이터로 보정 후 확정.
 severity:
   levels:
     - key: low
       label: 낮음
       description: 주행에 거의 영향이 없는 경미한 이슈
       keywords: ["경미"]
-    - key: medium
+    - key: mid
       label: 중간
       description: 주의가 필요하지만 즉시 위험은 아닌 이슈
       keywords: ["주의"]

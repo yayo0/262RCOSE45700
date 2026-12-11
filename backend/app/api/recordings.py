@@ -20,10 +20,10 @@ from app.api.errors import (
 from app.auth.deps import get_current_user, get_db, get_settings
 from app.config import Settings
 from app.models import Issue, Recording, User
-from app.schemas.issues import LocationStatus, RecordingResult, StartTrigger
+from app.schemas.issues import DiscardedRecording, LocationStatus, RecordingResult, StartTrigger
 from app.services.drives import open_drive_for_operator
 from app.services.issues import to_issue_out
-from app.services.pipeline import ExternalCallError, RecordingMeta, run_pipeline
+from app.services.pipeline import ExternalCallError, RecordingMeta, UnrelatedRecording, run_pipeline
 
 router = APIRouter()
 
@@ -76,10 +76,11 @@ def _resolve_location_status(
 
 @router.post(
     "",
-    response_model=RecordingResult,
+    response_model=RecordingResult | DiscardedRecording,
     summary="녹음 업로드",
     description=(
-        "STT, 용어 보정, 사실 추출, 분류, 검증 후 draft 이슈를 만듭니다. 소유자는 로그인한 사용자입니다. "
+        "STT, 용어 보정 뒤 운행 관련 여부를 봅니다. 관련 없으면 파일과 이슈를 남기지 않고 saved=false 로 응답합니다. "
+        "관련 있으면 사실 추출, 분류, 검증 후 draft 이슈를 만듭니다. 소유자는 로그인한 사용자입니다. "
         "허용 형식은 wav, mp3, m4a, webm, ogg 이고 크기 상한은 MAX_UPLOAD_MB 입니다. "
         "위치를 얻지 못해도 녹음은 저장합니다. 이때 좌표는 보내지 말고 location_status 에 실패 사유를 보냅니다."
     ),
@@ -107,7 +108,7 @@ def create_recording(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
-) -> RecordingResult:
+) -> RecordingResult | DiscardedRecording:
     resolved_status = _resolve_location_status(latitude, longitude, location_status)
     if drive_session_id is not None and open_drive_for_operator(db, drive_session_id, user) is None:
         raise HTTPException(status_code=422, detail=DRIVE_NOT_OPEN)
@@ -135,6 +136,9 @@ def create_recording(
                 location_captured_at=location_captured_at,
             ),
         )
+    except UnrelatedRecording:
+        path.unlink(missing_ok=True)
+        return DiscardedRecording()
     except ExternalCallError as exc:
         path.unlink(missing_ok=True)
         raise HTTPException(status_code=503, detail=EXTERNAL_FAILED) from exc

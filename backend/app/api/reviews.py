@@ -67,4 +67,4 @@ def put_recording_review(
     recording = visible_recording(db, recording_id, user)
     if recording is None:
         raise HTTPException(status_code=404, detail=RECORDING_NOT_FOUND)
-    return to_review(save_review(db, recording, payload))
+    return to_review(save_review(db, recording, user, payload))

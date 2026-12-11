@@ -61,6 +61,8 @@ class Settings(BaseSettings):
     stt_poll_timeout_seconds: float = 300
     stt_max_audio_mb: int = 25
     ffmpeg_bin: str = "ffmpeg"
+    stt_denoise: Literal["off", "ffmpeg_afftdn", "deepfilternet"] = "off"
+    stt_denoise_bin: str = "deepFilter"
     extractor_provider: Literal["mock", "gateway_claude"] = "mock"
     classifier_provider: Literal["mock", "gateway_jev"] = "mock"
 
@@ -68,6 +70,13 @@ class Settings(BaseSettings):
     cls_conf_high: float = 0.85
     cls_conf_low: float = 0.55
     stt_conf_min: float = 0.6
+    # 녹음 취소 의도. cancel 확률이 high 이상이면 휴지통, low 이상이면 검토 필요.
+    cancel_intent_enabled: bool = True
+    cancel_conf_high: float = 0.85
+    cancel_conf_low: float = 0.5
+    # 운행 관련 여부. Jev noul 의 예 확률이 min 미만이면 녹음과 이슈를 저장하지 않는다.
+    driving_relevance_enabled: bool = True
+    driving_relevance_min: float = 0.5
 
     cors_origins: str = "http://localhost:5173"
 
@@ -89,6 +98,13 @@ class Settings(BaseSettings):
     def reject_latest_alias(cls, value: str) -> str:
         if value.strip().lower() == "latest":
             raise ValueError("JEV_MODEL_VERSION 에 latest 별칭을 쓸 수 없습니다.")
+        return value
+
+    @field_validator("driving_relevance_min")
+    @classmethod
+    def relevance_min_is_probability(cls, value: float) -> float:
+        if not 0 <= value <= 1:
+            raise ValueError("DRIVING_RELEVANCE_MIN 은 0과 1 사이여야 합니다.")
         return value
 
     @property

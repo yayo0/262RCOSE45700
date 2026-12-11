@@ -6,7 +6,7 @@
   "location": "교차로",
   "mentioned_time": null,
   "event_type": "two_wheeler_intrusion",
-  "severity": "medium",
+  "severity": "mid",
   "road_type": "intersection",
   "ego_action_before": null,
   "target_type": "two_wheeler",
